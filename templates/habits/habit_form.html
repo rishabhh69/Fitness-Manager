@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Habit{% endblock %}
+{% block page_title %}{{ action }} Habit{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form method="post">{% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-accent">{{ action }} Habit</button>
+        <a href="{% url 'habits:habit_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+</div></div>
+</div></div>
+{% endblock %}

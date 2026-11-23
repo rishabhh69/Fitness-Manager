@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeFit{% endblock %} | LifeFit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+{# ===== AUTHENTICATED LAYOUT WITH SIDEBAR ===== #}
+
+<!-- Mobile Top Bar -->
+<nav class="navbar navbar-dark bg-dark d-md-none sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'dashboard:home' %}">
+            <i class="bi bi-heart-pulse me-2"></i>LifeFit
+        </a>
+        <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+</nav>
+
+<div class="d-flex">
+    <!-- Sidebar - Desktop -->
+    <nav class="sidebar d-none d-md-flex flex-column flex-shrink-0 p-3" id="sidebarDesktop">
+        <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center mb-3 text-decoration-none sidebar-brand">
+            <i class="bi bi-heart-pulse me-2 fs-4"></i>
+            <span class="fs-5 fw-semibold">LifeFit</span>
+        </a>
+        <hr class="sidebar-divider">
+        <ul class="nav nav-pills flex-column mb-auto">
+            {% include "includes/sidebar_nav.html" %}
+        </ul>
+        <hr class="sidebar-divider">
+        <div class="sidebar-user">
+            <i class="bi bi-person-circle me-2"></i>
+            <span>{{ user.username }}</span>
+        </div>
+    </nav>
+
+    <!-- Sidebar - Mobile Offcanvas -->
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="sidebarMobile">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">
+                <i class="bi bi-heart-pulse me-2"></i>LifeFit
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-3">
+            <ul class="nav nav-pills flex-column">
+                {% include "includes/sidebar_nav.html" %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content flex-grow-1">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h5>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'notifications:notification_list' %}" class="text-decoration-none position-relative" title="Notifications">
+                    <i class="bi bi-bell fs-5 text-secondary"></i>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                        {{ unread_notifications_count }}
+                    </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'accounts:profile' %}" class="text-decoration-none text-secondary" title="Profile">
+                    <i class="bi bi-person-circle fs-5"></i>
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="text-decoration-none text-secondary" title="Logout">
+                    <i class="bi bi-box-arrow-right fs-5"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="px-4 pt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="content-area p-4">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+{% else %}
+{# ===== UNAUTHENTICATED LAYOUT (LOGIN/REGISTER) ===== #}
+<div class="auth-wrapper">
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block auth_content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

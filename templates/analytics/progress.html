@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Progress Reports{% endblock %}
+{% block page_title %}Progress Reports{% endblock %}
+{% block extra_css %}
+<style>
+.chart-container { position: relative; height: 250px; margin-bottom: 1.5rem; }
+</style>
+{% endblock %}
+{% block content %}
+<p class="text-muted mb-4">Charts based on your actual records from the last 7 days. If a chart is empty, start logging data to see your trends.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <div class="stat-label">Habit Completion Rate (7 days)</div>
+            <div class="stat-value">{{ habit_rate }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">Water Intake (ml)</h6></div>
+            <div class="card-body"><div class="chart-container"><canvas id="waterChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">Workout Duration (min)</h6></div>
+            <div class="card-body"><div class="chart-container"><canvas id="workoutChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">Calorie Intake (kcal)</h6></div>
+            <div class="card-body"><div class="chart-container"><canvas id="calorieChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">Sleep Duration (hrs)</h6></div>
+            <div class="card-body"><div class="chart-container"><canvas id="sleepChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">Daily Steps</h6></div>
+            <div class="card-body"><div class="chart-container"><canvas id="stepsChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data_json|json_script:"chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+    const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    };
+
+    function makeChart(id, label, chartData, color) {
+        new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{ label: label, data: chartData, backgroundColor: color, borderRadius: 4 }]
+            },
+            options: baseOpts
+        });
+    }
+
+    makeChart('waterChart', 'Water (ml)', data.water, 'rgba(13,110,253,0.6)');
+    makeChart('workoutChart', 'Workout (min)', data.workout, 'rgba(255,193,7,0.6)');
+    makeChart('calorieChart', 'Calories', data.calories, 'rgba(220,53,69,0.6)');
+    makeChart('sleepChart', 'Sleep (hrs)', data.sleep, 'rgba(108,117,125,0.6)');
+    makeChart('stepsChart', 'Steps', data.steps, 'rgba(40,167,69,0.6)');
+});
+</script>
+{% endblock %}

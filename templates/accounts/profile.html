@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Personal Information</h6>
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Full Name</div>
+                    <div class="col-sm-8">{{ profile.full_name|default:"Not set" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Username</div>
+                    <div class="col-sm-8">{{ user.username }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Email</div>
+                    <div class="col-sm-8">{{ user.email|default:"Not set" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Age</div>
+                    <div class="col-sm-8">{{ profile.age|default:"Not set" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Gender</div>
+                    <div class="col-sm-8">{{ profile.get_gender_display|default:"Not set" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Height</div>
+                    <div class="col-sm-8">{% if profile.height_cm %}{{ profile.height_cm }} cm{% else %}Not set{% endif %}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Weight</div>
+                    <div class="col-sm-8">{% if profile.weight_kg %}{{ profile.weight_kg }} kg{% else %}Not set{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white"><h6 class="mb-0">Fitness Preferences</h6></div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Fitness Goal</div>
+                    <div class="col-sm-8">{{ profile.get_fitness_goal_display }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Experience Level</div>
+                    <div class="col-sm-8">{{ profile.get_fitness_experience_display }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Dietary Preference</div>
+                    <div class="col-sm-8">{{ profile.get_dietary_preference_display }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Daily Workout Time</div>
+                    <div class="col-sm-8">{{ profile.daily_workout_minutes }} minutes</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Monthly Food Budget</div>
+                    <div class="col-sm-8">₹{{ profile.monthly_food_budget }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Workout Location</div>
+                    <div class="col-sm-8">{{ profile.get_workout_location_display }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Equipment</div>
+                    <div class="col-sm-8">{{ profile.available_equipment|default:"None" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Preferred Sleep</div>
+                    <div class="col-sm-8">{{ profile.preferred_sleep_hours }} hours</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 text-muted">Daily Water Target</div>
+                    <div class="col-sm-8">{{ profile.daily_water_target_ml }} ml</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-accent">Edit Profile</a>
+            <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">Change Password</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

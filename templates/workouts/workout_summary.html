@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Weekly Summary{% endblock %}
+{% block page_title %}Weekly Workout Summary{% endblock %}
+{% block content %}
+<p class="text-muted">{{ week_start|date:"d M" }} – {{ today|date:"d M Y" }}</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card"><div class="stat-label">Total Workouts</div><div class="stat-value">{{ workout_count }}</div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card"><div class="stat-label">Total Duration</div><div class="stat-value">{{ total_duration }}<small class="text-muted fw-normal"> min</small></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card"><div class="stat-label">Unique Exercises</div><div class="stat-value">{{ unique_exercises }}</div></div>
+    </div>
+</div>
+{% if common_exercises %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><h6 class="mb-0">Most Common Exercises This Week</h6></div>
+    <ul class="list-group list-group-flush">
+        {% for ex in common_exercises %}
+        <li class="list-group-item d-flex justify-content-between">{{ ex.exercise__name }}<span class="badge bg-light text-dark">{{ ex.count }}x</span></li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-lightning d-block"></i><p>No workouts this week yet.</p></div>
+{% endif %}
+{% endblock %}

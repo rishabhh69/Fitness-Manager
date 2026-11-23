@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Daily Plan{% endblock %}
+{% block page_title %}Daily Planner{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+    <form method="post" action="{% url 'planner:generate_plan' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-accent btn-sm">
+            <i class="bi bi-arrow-repeat me-1"></i>{% if plan %}Regenerate{% else %}Generate{% endif %} Today's Plan
+        </button>
+    </form>
+    <a href="{% url 'planner:plan_history' %}" class="btn btn-outline-secondary btn-sm">Plan History</a>
+</div>
+
+<p class="text-muted">{{ today|date:"l, d F Y" }}</p>
+
+{% if plan and items %}
+<p class="small text-muted mb-3">Your personalized plan based on your profile preferences, fitness goal, available time, budget, and equipment. Mark items as completed or skip them.</p>
+
+{% regroup items by get_category_display as category_list %}
+{% for category in category_list %}
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white">
+        <h6 class="mb-0">
+            {% if category.grouper == "Workout" %}<i class="bi bi-lightning me-1 text-warning"></i>
+            {% elif category.grouper == "Meal" %}<i class="bi bi-egg-fried me-1 text-success"></i>
+            {% elif category.grouper == "Hydration" %}<i class="bi bi-droplet me-1 text-primary"></i>
+            {% elif category.grouper == "Habit" %}<i class="bi bi-check2-circle me-1 text-info"></i>
+            {% elif category.grouper == "Activity" %}<i class="bi bi-activity me-1 text-danger"></i>
+            {% endif %}
+            {{ category.grouper }}
+        </h6>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for item in category.list %}
+        <li class="list-group-item d-flex justify-content-between align-items-center {% if item.completed %}text-decoration-line-through text-muted{% endif %}{% if item.skipped %} text-muted{% endif %}">
+            <div>
+                <strong>{{ item.title }}</strong>
+                {% if item.description %}<small class="text-muted d-block">{{ item.description }}</small>{% endif %}
+                {% if item.completed %}<span class="badge bg-success">Done</span>{% endif %}
+                {% if item.skipped %}<span class="badge bg-secondary">Skipped</span>{% endif %}
+            </div>
+            <div class="d-flex gap-1">
+                <form method="post" action="{% url 'planner:plan_item_toggle' item.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="complete">
+                    <button type="submit" class="btn btn-sm {% if item.completed %}btn-success{% else %}btn-outline-success{% endif %}" title="Complete">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </form>
+                <form method="post" action="{% url 'planner:plan_item_toggle' item.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="skip">
+                    <button type="submit" class="btn btn-sm {% if item.skipped %}btn-secondary{% else %}btn-outline-secondary{% endif %}" title="Skip">
+                        <i class="bi bi-skip-forward"></i>
+                    </button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+
+{% elif plan %}
+<div class="empty-state"><i class="bi bi-calendar-check d-block"></i><p>Plan generated but has no items. Try regenerating.</p></div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-calendar-check d-block"></i>
+    <p>No plan for today yet. Click <strong>Generate Today's Plan</strong> to get personalized recommendations based on your profile.</p>
+    <p class="small text-muted">Make sure you've filled out your <a href="{% url 'accounts:profile_edit' %}">profile preferences</a> for best results.</p>
+</div>
+{% endif %}
+{% endblock %}

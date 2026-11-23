@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<!-- Welcome -->
+<div class="mb-4">
+    <h4>Welcome, {{ profile.full_name|default:user.username }}!</h4>
+    <p class="text-muted mb-0">{{ today|date:"l, d F Y" }} &bull; Goal: {{ profile.get_fitness_goal_display }}</p>
+</div>
+
+<!-- Wellness Score + Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-label mb-2">Wellness Score</div>
+            <div class="wellness-score mx-auto">{{ score.total }}</div>
+            <small class="text-muted d-block mt-2">out of 100</small>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success me-2"><i class="bi bi-check2-circle"></i></div>
+                        <span class="stat-label">Habits</span>
+                    </div>
+                    <div class="stat-value">{{ completed_habits }}/{{ active_habits }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary me-2"><i class="bi bi-droplet"></i></div>
+                        <span class="stat-label">Water</span>
+                    </div>
+                    <div class="stat-value">{{ water_today }}<small class="text-muted fw-normal">/{{ water_target }}ml</small></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning me-2"><i class="bi bi-lightning"></i></div>
+                        <span class="stat-label">Workouts</span>
+                    </div>
+                    <div class="stat-value">{{ workouts_today }} <small class="text-muted fw-normal">({{ workout_minutes }}m)</small></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info me-2"><i class="bi bi-fire"></i></div>
+                        <span class="stat-label">Calories</span>
+                    </div>
+                    <div class="stat-value">{{ calories_today }}<small class="text-muted fw-normal"> kcal</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-0">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-secondary bg-opacity-10 text-secondary me-2"><i class="bi bi-moon"></i></div>
+                        <span class="stat-label">Sleep</span>
+                    </div>
+                    <div class="stat-value">{{ sleep_hours }}<small class="text-muted fw-normal"> hrs</small></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="stat-icon bg-danger bg-opacity-10 text-danger me-2"><i class="bi bi-activity"></i></div>
+                        <span class="stat-label">Steps</span>
+                    </div>
+                    <div class="stat-value">{{ steps_today }}</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="stat-card">
+                    <div class="stat-label mb-2">Score Breakdown</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark">Habits: {{ score.habits }}/25</span>
+                        <span class="badge bg-light text-dark">Water: {{ score.water }}/20</span>
+                        <span class="badge bg-light text-dark">Workout: {{ score.workout }}/20</span>
+                        <span class="badge bg-light text-dark">Sleep: {{ score.sleep }}/20</span>
+                        <span class="badge bg-light text-dark">Activity: {{ score.activity }}/15</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h6 class="card-title mb-3">Quick Actions</h6>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'planner:daily_plan' %}" class="btn btn-sm btn-accent"><i class="bi bi-calendar-check me-1"></i>Daily Plan</a>
+            <a href="{% url 'workouts:workout_log_create' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus me-1"></i>Log Workout</a>
+            <a href="{% url 'nutrition:meal_log_create' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus me-1"></i>Log Meal</a>
+            <a href="{% url 'tracking:water_tracker' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-droplet me-1"></i>Log Water</a>
+            <a href="{% url 'tracking:sleep_log_add' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-moon me-1"></i>Log Sleep</a>
+            <a href="{% url 'tracking:activity_log_add' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-activity me-1"></i>Log Activity</a>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications -->
+{% if recent_notifs %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Recent Notifications</h6>
+        <a href="{% url 'notifications:notification_list' %}" class="btn btn-sm btn-link">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for n in recent_notifs %}
+            <li class="list-group-item">
+                <strong>{{ n.title }}</strong>
+                <p class="text-muted small mb-0">{{ n.message }}</p>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

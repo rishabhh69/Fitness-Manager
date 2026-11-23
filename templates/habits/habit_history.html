@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ habit.name }} - History{% endblock %}
+{% block page_title %}{{ habit.name }} – History{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Current Streak</div><div class="stat-value">{{ streak }} <small class="text-muted fw-normal">days</small></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Completions</div><div class="stat-value">{{ total_completions }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Frequency</div><div class="stat-value" style="font-size:1.1rem">{{ habit.get_frequency_display }}</div></div></div>
+</div>
+{% if completions %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><h6 class="mb-0">Recent Completions</h6></div>
+    <ul class="list-group list-group-flush">
+        {% for c in completions %}
+        <li class="list-group-item d-flex justify-content-between">
+            <span><i class="bi bi-check-circle-fill text-success me-2"></i>{{ c.date|date:"D, d M Y" }}</span>
+            {% if c.notes %}<small class="text-muted">{{ c.notes }}</small>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-calendar d-block"></i><p>No completions recorded yet.</p></div>
+{% endif %}
+<a href="{% url 'habits:habit_list' %}" class="btn btn-outline-secondary btn-sm mt-3">&larr; Back to Habits</a>
+{% endblock %}

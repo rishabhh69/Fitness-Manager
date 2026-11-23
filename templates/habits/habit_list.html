@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Habits{% endblock %}
+{% block page_title %}Habit Tracker{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'habits:habit_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus me-1"></i>New Habit</a>
+</div>
+
+{% if habit_data %}
+{% for item in habit_data %}
+<div class="habit-card {% if item.completed_today %}completed{% endif %}">
+    <div class="d-flex align-items-center flex-grow-1">
+        <form method="post" action="{% url 'habits:habit_toggle' item.habit.pk %}" class="me-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if item.completed_today %}btn-success{% else %}btn-outline-secondary{% endif %}" title="{% if item.completed_today %}Mark incomplete{% else %}Mark complete{% endif %}">
+                <i class="bi {% if item.completed_today %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i>
+            </button>
+        </form>
+        <div class="flex-grow-1">
+            <strong>{{ item.habit.name }}</strong>
+            {% if item.habit.description %}<small class="text-muted d-block">{{ item.habit.description }}</small>{% endif %}
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="text-center">
+            <div class="small text-muted">Streak</div>
+            <strong>{{ item.streak }}d</strong>
+        </div>
+        <div class="text-center">
+            <div class="small text-muted">7-day</div>
+            <strong>{{ item.completion_rate }}%</strong>
+        </div>
+        <div class="d-flex gap-1">
+            <a href="{% url 'habits:habit_history' item.habit.pk %}" class="btn btn-sm btn-outline-secondary" title="History"><i class="bi bi-clock-history"></i></a>
+            <a href="{% url 'habits:habit_edit' item.habit.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="{% url 'habits:habit_delete' item.habit.pk %}" class="delete-form" onsubmit="return confirm('Delete this habit?')">
+                {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state"><i class="bi bi-check2-circle d-block"></i><p>No habits yet. <a href="{% url 'habits:habit_create' %}">Create your first habit</a>.</p></div>
+{% endif %}
+{% endblock %}

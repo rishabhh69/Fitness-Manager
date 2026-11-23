@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Food Library{% endblock %}
+{% block page_title %}Food Library{% endblock %}
+{% block content %}
+<div class="filter-bar mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control" placeholder="Search foods..." value="{{ q }}">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for val, label in categories %}<option value="{{ val }}" {% if val == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="dietary" class="form-select">
+                <option value="">All Types</option>
+                {% for val, label in dietary_types %}<option value="{{ val }}" {% if val == selected_dietary %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-accent btn-sm flex-grow-1">Filter</button>
+            <a href="{% url 'nutrition:food_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'nutrition:meal_log_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus me-1"></i>Log Meal</a>
+    <a href="{% url 'nutrition:meal_history' %}" class="btn btn-outline-secondary btn-sm">Meal History</a>
+    <a href="{% url 'nutrition:meal_recommendations' %}" class="btn btn-outline-secondary btn-sm">Recommendations</a>
+</div>
+{% if foods %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Food</th><th>Category</th><th>Serving</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Cost</th><th>Type</th></tr></thead>
+        <tbody>
+            {% for f in foods %}
+            <tr>
+                <td><strong>{{ f.name }}</strong></td>
+                <td><span class="badge bg-light text-dark">{{ f.get_category_display }}</span></td>
+                <td class="small">{{ f.serving_description }}</td>
+                <td>{{ f.calories_per_serving }}</td>
+                <td>{{ f.protein_g }}g</td>
+                <td>{{ f.carbs_g }}g</td>
+                <td>{{ f.fat_g }}g</td>
+                <td>₹{{ f.estimated_serving_cost }}</td>
+                <td>{{ f.get_dietary_type_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if foods.has_other_pages %}
+<nav><ul class="pagination pagination-sm">
+    {% if foods.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ foods.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in foods.paginator.page_range %}<li class="page-item {% if foods.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+    {% if foods.has_next %}<li class="page-item"><a class="page-link" href="?page={{ foods.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="empty-state"><i class="bi bi-egg-fried d-block"></i><p>No food items found. Run the <code>load_foods</code> command to add reference data.</p></div>
+{% endif %}
+<p class="text-muted small mt-2"><em>Note: Nutritional values and prices are approximate estimates.</em></p>
+{% endblock %}

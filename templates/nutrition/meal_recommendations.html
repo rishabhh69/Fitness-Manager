@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Meal Recommendations{% endblock %}
+{% block page_title %}Budget-Aware Meal Recommendations{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Daily Budget</div><div class="stat-value">₹{{ daily_budget }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Est. Daily Cost</div><div class="stat-value">₹{{ estimated_daily_cost }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Dietary Preference</div><div class="stat-value" style="font-size:1.1rem">{{ dietary_preference }}</div></div></div>
+</div>
+
+<p class="text-muted small mb-3">Recommendations based on your dietary preference and monthly food budget. Prices and nutrition are approximate estimates.</p>
+
+{% for meal_type, foods in recommendations.items %}
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white"><h6 class="mb-0 text-capitalize">{{ meal_type }}</h6></div>
+    {% if foods %}
+    <ul class="list-group list-group-flush">
+        {% for food in foods %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ food.name }}</strong>
+                <small class="text-muted d-block">{{ food.serving_description }} • {{ food.calories_per_serving }} kcal • P:{{ food.protein_g }}g C:{{ food.carbs_g }}g F:{{ food.fat_g }}g</small>
+            </div>
+            <span class="badge bg-light text-dark">₹{{ food.estimated_serving_cost }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="card-body text-muted">No matching foods found for this meal.</div>
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

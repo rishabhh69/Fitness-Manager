@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Plan History{% endblock %}
+{% block page_title %}Plan History{% endblock %}
+{% block content %}
+{% if plans %}
+{% for plan in plans %}
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h6 class="mb-0">{{ plan.date|date:"l, d M Y" }}</h6>
+        <small class="text-muted">{{ plan.items.count }} items</small>
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for item in plan.items.all %}
+        <li class="list-group-item d-flex justify-content-between {% if item.completed %}text-muted{% endif %}">
+            <span>
+                {% if item.completed %}<i class="bi bi-check-circle-fill text-success me-1"></i>{% elif item.skipped %}<i class="bi bi-skip-forward-fill text-secondary me-1"></i>{% else %}<i class="bi bi-circle me-1"></i>{% endif %}
+                {{ item.title }}
+            </span>
+            <span class="badge bg-light text-dark">{{ item.get_category_display }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state"><i class="bi bi-calendar d-block"></i><p>No past plans found.</p></div>
+{% endif %}
+{% endblock %}

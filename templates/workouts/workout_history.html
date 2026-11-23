@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Workout History{% endblock %}
+{% block page_title %}Workout History{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'workouts:workout_log_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus me-1"></i>Log Workout</a>
+    <a href="{% url 'workouts:exercise_list' %}" class="btn btn-outline-secondary btn-sm">Browse Exercises</a>
+</div>
+
+<div class="filter-bar mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">From</label>
+            <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">To</label>
+            <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}">
+        </div>
+        <div class="col-md-4"><button type="submit" class="btn btn-accent btn-sm">Filter</button></div>
+    </form>
+</div>
+
+{% if logs %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Date</th><th>Exercise</th><th>Duration</th><th>Sets</th><th>Reps</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.date|date:"d M Y" }}</td>
+                <td>{{ log.exercise.name }}</td>
+                <td>{{ log.duration_minutes }}m</td>
+                <td>{{ log.sets|default:"-" }}</td>
+                <td>{{ log.repetitions|default:"-" }}</td>
+                <td>{% if log.completed %}<span class="badge bg-success">Done</span>{% else %}<span class="badge bg-secondary">Pending</span>{% endif %}</td>
+                <td>
+                    <a href="{% url 'workouts:workout_log_edit' log.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{% url 'workouts:workout_log_delete' log.pk %}" class="delete-form" onsubmit="return confirm('Delete this entry?')">
+                        {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if logs.has_other_pages %}
+<nav><ul class="pagination pagination-sm">
+    {% if logs.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ logs.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in logs.paginator.page_range %}<li class="page-item {% if logs.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+    {% if logs.has_next %}<li class="page-item"><a class="page-link" href="?page={{ logs.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="empty-state"><i class="bi bi-lightning d-block"></i><p>No workouts logged yet. <a href="{% url 'workouts:workout_log_create' %}">Log your first workout</a>.</p></div>
+{% endif %}
+{% endblock %}

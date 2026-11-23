@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Exercises{% endblock %}
+{% block page_title %}Exercise Library{% endblock %}
+{% block content %}
+<!-- Search & Filters -->
+<div class="filter-bar mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control" placeholder="Search exercises..." value="{{ q }}">
+        </div>
+        <div class="col-md-2">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for val, label in categories %}<option value="{{ val }}" {% if val == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="difficulty" class="form-select">
+                <option value="">All Levels</option>
+                {% for val, label in difficulties %}<option value="{{ val }}" {% if val == selected_difficulty %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="location" class="form-select">
+                <option value="">All Locations</option>
+                {% for val, label in locations %}<option value="{{ val }}" {% if val == selected_location %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-accent btn-sm flex-grow-1">Filter</button>
+            <a href="{% url 'workouts:exercise_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'workouts:workout_log_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus me-1"></i>Log Workout</a>
+    <a href="{% url 'workouts:workout_history' %}" class="btn btn-outline-secondary btn-sm">View History</a>
+    <a href="{% url 'workouts:workout_summary' %}" class="btn btn-outline-secondary btn-sm">Weekly Summary</a>
+</div>
+
+{% if exercises %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Exercise</th><th>Category</th><th>Difficulty</th><th>Target</th><th>Equipment</th><th>Location</th><th>Duration</th></tr></thead>
+        <tbody>
+            {% for ex in exercises %}
+            <tr>
+                <td><strong>{{ ex.name }}</strong>{% if ex.description %}<br><small class="text-muted">{{ ex.description|truncatewords:10 }}</small>{% endif %}</td>
+                <td><span class="badge bg-light text-dark">{{ ex.get_category_display }}</span></td>
+                <td>{{ ex.get_difficulty_display }}</td>
+                <td>{{ ex.target_muscle_group|default:"-" }}</td>
+                <td>{{ ex.required_equipment }}</td>
+                <td>{{ ex.get_suitable_location_display }}</td>
+                <td>{{ ex.estimated_duration_minutes }}m</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if exercises.has_other_pages %}
+<nav><ul class="pagination pagination-sm">
+    {% if exercises.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ exercises.previous_page_number }}&q={{ q }}&category={{ selected_category }}&difficulty={{ selected_difficulty }}&location={{ selected_location }}">&laquo;</a></li>{% endif %}
+    {% for num in exercises.paginator.page_range %}
+    <li class="page-item {% if exercises.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}&q={{ q }}&category={{ selected_category }}&difficulty={{ selected_difficulty }}&location={{ selected_location }}">{{ num }}</a></li>
+    {% endfor %}
+    {% if exercises.has_next %}<li class="page-item"><a class="page-link" href="?page={{ exercises.next_page_number }}&q={{ q }}&category={{ selected_category }}&difficulty={{ selected_difficulty }}&location={{ selected_location }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+
+{% else %}
+<div class="empty-state"><i class="bi bi-lightning d-block"></i><p>No exercises found. Try adjusting your filters or run the <code>load_exercises</code> command.</p></div>
+{% endif %}
+{% endblock %}

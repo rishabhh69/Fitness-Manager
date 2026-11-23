@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Meal History{% endblock %}
+{% block page_title %}Meal History{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'nutrition:meal_log_create' %}" class="btn btn-accent btn-sm"><i class="bi bi-plus me-1"></i>Log Meal</a>
+    <a href="{% url 'nutrition:food_list' %}" class="btn btn-outline-secondary btn-sm">Browse Foods</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Today's Calories</div><div class="stat-value">{{ today_calories }} <small class="text-muted fw-normal">kcal</small></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Today's Food Cost</div><div class="stat-value">₹{{ today_cost }}</div></div></div>
+</div>
+
+<div class="filter-bar mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small">From</label><input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}"></div>
+        <div class="col-md-4"><label class="form-label small">To</label><input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}"></div>
+        <div class="col-md-4"><button type="submit" class="btn btn-accent btn-sm">Filter</button></div>
+    </form>
+</div>
+
+{% if logs %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Date</th><th>Food</th><th>Meal</th><th>Servings</th><th>Calories</th><th>Cost</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.date|date:"d M" }}</td>
+                <td>{{ log.food_item.name }}</td>
+                <td><span class="badge bg-light text-dark">{{ log.get_meal_type_display }}</span></td>
+                <td>{{ log.servings }}</td>
+                <td>{{ log.total_calories }} kcal</td>
+                <td>₹{{ log.total_cost }}</td>
+                <td>
+                    <a href="{% url 'nutrition:meal_log_edit' log.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{% url 'nutrition:meal_log_delete' log.pk %}" class="delete-form" onsubmit="return confirm('Delete?')">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if logs.has_other_pages %}
+<nav><ul class="pagination pagination-sm">
+    {% if logs.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ logs.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in logs.paginator.page_range %}<li class="page-item {% if logs.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+    {% if logs.has_next %}<li class="page-item"><a class="page-link" href="?page={{ logs.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="empty-state"><i class="bi bi-egg-fried d-block"></i><p>No meals logged yet. <a href="{% url 'nutrition:meal_log_create' %}">Log your first meal</a>.</p></div>
+{% endif %}
+{% endblock %}
